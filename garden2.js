@@ -1122,11 +1122,11 @@ function rideSet(st){ var id=st&&st.set;
   return RIDE_SETS.filter(function(x){ return x.id===id; })[0]||RIDE_SETS[0]; }
 /* the next trip never repeats the road before it */
 function ridePickSet(){
-  var last=''; try{ last=localStorage.getItem('tooti_ride_last')||''; }catch(e){}
+  var last=''; try{ last=localStorage.getItem('mt_ride_last')||''; }catch(e){}
   var pool=RIDE_SETS.filter(function(x){ return x.id!==last; });
   if(!pool.length) pool=RIDE_SETS.slice();
   var s=pool[Math.floor(Math.random()*pool.length)];
-  try{ localStorage.setItem('tooti_ride_last',s.id); }catch(e){}
+  try{ localStorage.setItem('mt_ride_last',s.id); }catch(e){}
   return s;
 }
 /* the ground picture is the destination's own; until its art exists, a distinct strip per destination */
@@ -1570,7 +1570,7 @@ try{
   if(garden){
     var have={}; (garden.more||[]).forEach(function(x){ have[x.a]=1; });
     games.forEach(function(g){ if(!have[g.id]) garden.more=(garden.more||[]).concat([{a:g.id,label:g.title,ic:'garden'}]); });
-    try{ localStorage.removeItem('tooti_bag_garden'); localStorage.removeItem('tooti_last_garden'); }catch(e){}
+    try{ localStorage.removeItem('mt_bag_garden'); localStorage.removeItem('mt_last_garden'); }catch(e){}
   }
 }catch(e){}
 

@@ -1,7 +1,7 @@
 /* the whole game has to work with no internet after the first visit: the shell, the sea module,
    the map art and every recorded line are precached at install. Everything else
    (the rest of the pictures and the music clips) is cached the first time it is fetched. */
-const C='maghamarat-v2';
+const C='maghamarat-v3';
 const A=[
   './img/ride/ride-frames_v2.webp',
   './img/ride/ride-blink_v2.webp',
@@ -198,9 +198,9 @@ self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  /* delete only older caches of THIS game. Anything else on the origin (the shop cashier's
-     gogo-* cache, for one) is not ours to remove. */
-  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf('tooti-')===0&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+  /* delete only older caches of THIS game. The same origin also hosts the original Tooti game
+     (tooti-*), the shop cashier (gogo-*) and anything else: none of those are ours to remove. */
+  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf('maghamarat-')===0&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',e=>{
   const req=e.request;

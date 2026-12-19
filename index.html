@@ -518,7 +518,7 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
     try{
       if(window.caches&&caches.keys){
         caches.keys().then(function(ks){
-          return Promise.all(ks.filter(function(k){ return k.indexOf('tooti-')===0; }).map(function(k){ return caches.delete(k); }));
+          return Promise.all(ks.filter(function(k){ return k.indexOf('maghamarat-')===0; }).map(function(k){ return caches.delete(k); }));
         }).then(go).catch(go);
       } else { go(); }
       setTimeout(go,1800);
@@ -567,19 +567,19 @@ b.addEventListener('pointerdown',hide,{passive:true});b.addEventListener('click'
 })();</script>
 </div>
 <script>
-const APP_VER='2026-12-19z113';
+const APP_VER='2026-12-19z201';
 /* every sticker URL carries the build: a new build can never show a cached picture */
 var VQ='?v='+APP_VER;
 try{ window.__APPVER=APP_VER; }catch(e){}
 try{
-  var _prev=localStorage.getItem('tooti_appver');
-  if(_prev && _prev!==APP_VER && !sessionStorage.getItem('tooti_vr') && !window.__tootiStarted){
-    sessionStorage.setItem('tooti_vr','1');
-    localStorage.setItem('tooti_appver',APP_VER);
+  var _prev=localStorage.getItem('mt_appver');
+  if(_prev && _prev!==APP_VER && !sessionStorage.getItem('mt_vr') && !window.__tootiStarted){
+    sessionStorage.setItem('mt_vr','1');
+    localStorage.setItem('mt_appver',APP_VER);
     location.reload();
   } else {
-    localStorage.setItem('tooti_appver',APP_VER);
-    setTimeout(function(){ try{ sessionStorage.removeItem('tooti_vr'); }catch(e){} },4000);
+    localStorage.setItem('mt_appver',APP_VER);
+    setTimeout(function(){ try{ sessionStorage.removeItem('mt_vr'); }catch(e){} },4000);
   }
 }catch(e){}
 
@@ -1338,8 +1338,8 @@ function confetti(){
     l.appendChild(d); setTimeout(function(){ d.remove(); },1600);
   }
 }
-/* ---------- storage (only tooti_ keys) ---------- */
-const K_STARS='tooti_stars',K_DONE='tooti_done',K_ALBUM='tooti_album';
+/* ---------- storage: only this game's own mt_ keys, never another app's on the same origin ---------- */
+const K_STARS='mt_stars',K_DONE='mt_done',K_ALBUM='mt_album';
 function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 const ST={ stars:lsGet(K_STARS,0), done:lsGet(K_DONE,[]), album:lsGet(K_ALBUM,[]) };
@@ -1616,7 +1616,7 @@ document.addEventListener('pointerdown',function(ev){
 const muteBtn=document.getElementById('muteBtn');
 function paintMute(){ const x=document.getElementById('muteX'), w=document.getElementById('muteWave'), s=document.getElementById('muteSpk');
   if(!x) return; x.style.display=muted?'block':'none'; w.style.display=muted?'none':'block'; s.setAttribute('fill',muted?'#B9C6CE':'#5FB0E8'); }
-if(muteBtn) muteBtn.addEventListener('click',function(){ unlock(); muted=!muted; lsSet('tooti_mute',muted); paintMute(); ambLevel();
+if(muteBtn) muteBtn.addEventListener('click',function(){ unlock(); muted=!muted; lsSet('mt_mute',muted); paintMute(); ambLevel();
   if(!muted){ sPop(); melodyStart(); musicSet(S.scene); } else { melodyStop(); musicStop(); try{ if(vA) vA.pause(); }catch(e){} } });
 document.addEventListener('visibilitychange',function(){ try{ ambLevel(); }catch(e){}
   /* the ambient bed is muted when hidden; the melody has to stop too, or the tune
@@ -3772,8 +3772,8 @@ SCENES.memory.next=function(){ go('map'); };
     function __vchk(){
       fetch('version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
         if(!j||!j.v||j.v===__V) return;
-        if(sessionStorage.getItem('tooti_vchk')===j.v) return;
-        sessionStorage.setItem('tooti_vchk',j.v);
+        if(sessionStorage.getItem('mt_vchk')===j.v) return;
+        sessionStorage.setItem('mt_vchk',j.v);
         location.replace(location.pathname+'?u='+Date.now());
       }).catch(function(){});
     }
@@ -3805,7 +3805,7 @@ SCENES.memory.next=function(){ go('map'); };
 (function(){
   try{ if(muteBtn) muteBtn.style.display='none'; }catch(e){}
   try{ var _sb=document.getElementById('songBtn'); if(_sb) _sb.style.display='none'; }catch(e){}
-  try{ muted=false; lsSet('tooti_mute',false); paintMute(); }catch(e){}
+  try{ muted=false; lsSet('mt_mute',false); paintMute(); }catch(e){}
   var done=false;
   function boot(){
     if(done) return; done=true;
@@ -3938,7 +3938,7 @@ function winBanner(t){
 /* ---- ten praise lines, one bag: no line twice in a row, no line back before the other nine,
    and the bag survives a page reload so the rotation continues instead of starting over ---- */
 var PRAISE=[{t:'برافو يا توتي',f:'win1'},{t:'شاطرة خالص يا توتي',f:'win2'},{t:'جميل أوي!',f:'win3'},{t:'نجمة يا توتي!',f:'win8'},{t:'انتي جميلة خالص',f:'gemila'}];
-var PRAISE_KEY='tooti_praise_v1';
+var PRAISE_KEY='mt_praise_v1';
 function praiseLoad(){
   var st=null;
   try{ st=JSON.parse(localStorage.getItem(PRAISE_KEY)||'null'); }catch(e){ st=null; }
@@ -4029,7 +4029,7 @@ try{
 /* ---- 3) rotation: shuffle bag per place, never the same game twice in a row ---- */
 function nextGame(placeId, all){
   try{
-    var kBag='tooti_bag_'+placeId, kLast='tooti_last_'+placeId;
+    var kBag='mt_bag_'+placeId, kLast='mt_last_'+placeId;
     var bag=[];
     try{ bag=JSON.parse(localStorage.getItem(kBag)||'[]')||[]; }catch(e){ bag=[]; }
     bag=bag.filter(function(a){ return all.indexOf(a)>=0; });
@@ -4462,7 +4462,7 @@ try{
         document.removeEventListener('mousedown',swallow,true);
       },700);
     }catch(e){}
-    try{ localStorage.setItem('tootiWoke','1'); }catch(e){}
+    try{ localStorage.setItem('mtWoke','1'); }catch(e){}
     try{ w.classList.add('gone'); }catch(e){}
     /* the start-up voice, in the order the family asked for: welcome first, then the map line.
        The welcome is re-armed here because it was marked as said while the page was still locked. */
@@ -4509,7 +4509,7 @@ try{
   </div>
   <div class="wtxt">المسي توتي تصحّى</div>
 </div>
-<!-- build: tooti-v211 --><style>
+<!-- build: maghamarat-v3 --><style>
 #stage>.nn-room{position:absolute;inset:0;overflow:hidden;direction:rtl;background:linear-gradient(165deg,#F1EEFF,#FFF8F1 80%);color:#302553;font-family:inherit;touch-action:none}
 .nn-wrap{max-width:490px;height:100%;margin-inline:auto;padding:clamp(76px,12vh,104px) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 /* short phones (320x568 and anything under 620px tall): the room was taller than the screen, so
@@ -4656,7 +4656,7 @@ place.adv=games[0].id;place.label=games[0].title;place.more=games.slice(1).map(g
 const originalNext=nextInPlace;
 const originalPlace=ACTS.place;
 let last=null, bag=[], pending=false;
-const bagKey='tooti_nursery_v13_bag',lastKey='tooti_nursery_v13_last';
+const bagKey='mt_nursery_v13_bag',lastKey='mt_nursery_v13_last';
 try{const saved=JSON.parse(localStorage.getItem(bagKey)||'[]');if(Array.isArray(saved))bag=[...new Set(saved.filter(id=>ids().includes(id)))];last=localStorage.getItem(lastKey);}catch(err){}
 function nurseryNext(sc){const list=ids();if(!bag.length){bag=mix(list);if(bag.length>1&&bag[0]===(sc||last))[bag[0],bag[1]]=[bag[1],bag[0]];}
  if(bag[0]===sc&&bag.length>1)[bag[0],bag[1]]=[bag[1],bag[0]];
@@ -4944,7 +4944,7 @@ if(place){
 }
 /* shuffle bag for the home place: a full cycle of thirteen, never the same game twice in a row */
 const HIDS=()=>['find','bf','help'].concat(ids());
-const bagKey='tooti_home_v13_bag',lastKey='tooti_home_v13_last';
+const bagKey='mt_home_v13_bag',lastKey='mt_home_v13_last';
 let hbag=[],hlast=null;
 try{const sv=JSON.parse(localStorage.getItem(bagKey)||'[]');if(Array.isArray(sv))hbag=[...new Set(sv.filter(id=>HIDS().includes(id)))];hlast=localStorage.getItem(lastKey);}catch(e){}
 function homeNext(sc){const list=HIDS();
@@ -5233,7 +5233,7 @@ if(place){
   place.more=[{a:'count',label:'عدّي الحاجات',ic:'plate'}].concat(games.map(g=>({a:g.id,label:g.title,ic:'market'})));
 }
 const MIDS=()=>['food','count'].concat(ids());
-const mbagKey='tooti_market_v13_bag',mlastKey='tooti_market_v13_last';
+const mbagKey='mt_market_v13_bag',mlastKey='mt_market_v13_last';
 let mbag=[],mlast=null;
 try{const sv=JSON.parse(localStorage.getItem(mbagKey)||'[]');if(Array.isArray(sv))mbag=[...new Set(sv.filter(id=>MIDS().includes(id)))];mlast=localStorage.getItem(mlastKey);}catch(e){}
 function marketNext(sc){const list=MIDS();
@@ -5375,7 +5375,7 @@ try{ window.__FAMPIC=null; }catch(e){}
 /* ---------- البيت: the four family games join the home roster ---------- */
 const place=PLACES.find(p=>p.id==='home');
 if(place){ place.more=(place.more||[]).concat(games.map(g=>({a:g.id,label:g.title,ic:'home'}))); }
-try{ localStorage.removeItem('tooti_bag_home'); localStorage.removeItem('tooti_last_home'); }catch(e){}
+try{ localStorage.removeItem('mt_bag_home'); localStorage.removeItem('mt_last_home'); }catch(e){}
 /* the portraits are small: warm them as soon as the home screen opens */
 let warm=false;
 function warmPics(){ if(warm) return; warm=true; Object.keys(P).forEach(k=>{const im=new Image();im.src=P[k].img;})
@@ -6208,7 +6208,7 @@ try{
   if(room){
     var have={}; (room.more||[]).forEach(function(x){ have[x.a]=1; });
     order.forEach(function(id){ if(!have[id]) room.more=(room.more||[]).concat([{a:id,label:games[id].title,ic:'playroom'}]); });
-    try{ localStorage.removeItem('tooti_bag_playroom'); localStorage.removeItem('tooti_last_playroom'); }catch(e){}
+    try{ localStorage.removeItem('mt_bag_playroom'); localStorage.removeItem('mt_last_playroom'); }catch(e){}
   }
 }catch(e){}
 
@@ -6481,11 +6481,11 @@ window.__PLY={games:games,order:order};
 <script>
 /* build check: if this page was served from an old cache, reload once into the build the server has now.
    sessionStorage keeps it to a single reload, so a bad deploy can never trap the app in a loop. */
-try{ (function(){ var BUILD='tooti-v255';
+try{ (function(){ var BUILD='maghamarat-v3';
   fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-    var m=t.match(/tooti-v\d+[a-z]*/); if(!m) return;
-    if(m[0]!==BUILD){ if(!sessionStorage.getItem('tooti_reload') && !window.__tootiStarted){ sessionStorage.setItem('tooti_reload','1'); location.reload(); } }
-    else { sessionStorage.removeItem('tooti_reload'); }
+    var m=t.match(/maghamarat-v\d+[a-z]*/); if(!m) return;
+    if(m[0]!==BUILD){ if(!sessionStorage.getItem('mt_reload') && !window.__tootiStarted){ sessionStorage.setItem('mt_reload','1'); location.reload(); } }
+    else { sessionStorage.removeItem('mt_reload'); }
   }).catch(function(){});
 })(); }catch(e){}
 </script>
